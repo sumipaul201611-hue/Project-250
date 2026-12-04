@@ -164,8 +164,20 @@ img{ max-width:100%; display:block; }
   background:var(--white); border-radius:var(--radius); padding:20px 18px;
   box-shadow:var(--shadow); border:1px solid var(--line);
 }
-.hero-stats .cell .n{ font-family:var(--font-head); font-size:2.1rem; font-weight:800; color:var(--teal-deep); }
-.hero-stats .cell .l{ font-size:.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-top:2px; }
+.hero-stats .cell .n{
+  font-family:var(--font-head);
+  font-size:2.1rem;
+  font-weight:800;
+  color:#263238;
+}
+
+.hero-stats .cell .l{
+  font-size:.78rem;
+  color:#455A64;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  margin-top:2px;
+}
 
 @media (max-width:760px){
   .hero .wrap{ grid-template-columns:1fr; }
