@@ -119,22 +119,54 @@ renderNav('index.html');
     grid.innerHTML = '<div class="empty">Could not load reports right now.</div>';
   }
 
+  
   try {
-    const [meta, stats] = await Promise.all([API.get('/api/meta'), API.get('/api/stats')]);
+    const [meta, stats] = await Promise.all([
+      API.get('/api/meta'),
+      API.get('/api/stats')
+    ]);
+
     const catGrid = document.getElementById('cat-grid');
+
+    const categoryImages = {
+      'Electrical': 'electrical.jpg',
+      'Food & Dining': 'food.jpg',
+      'Wi-Fi & Internet': 'wifi.jpg',
+      'Plumbing & Water': 'plumbing.jpg',
+      'Roads & Infrastructure': 'roads.jpg',
+      'Furniture & Facilities': 'furniture.jpg',
+      'Cleanliness & Sanitation': 'cleanliness.jpg',
+      'Other': 'other.jpg'
+    };
+
     catGrid.innerHTML = meta.categories.map(c => {
-      const m = categoryMeta(c);
       const count = stats.by_category[c] || 0;
+      const image = categoryImages[c] || categoryImages['Other'];
+
       return `
-        <a class="cat-tile" style="--cat-color:${m.color}" href="feed.html?category=${encodeURIComponent(c)}">
-          <span class="ic">${m.icon}</span>
-          <span class="name">${escapeHtml(c)}</span>
-          <span class="count">${count} report${count === 1 ? '' : 's'}</span>
+        <a class="cat-tile"
+           href="feed.html?category=${encodeURIComponent(c)}">
+
+          <img class="cat-photo"
+               src="images/categories/${image}"
+               alt="${escapeHtml(c)}"
+               loading="lazy">
+
+          <span class="cat-shade"></span>
+
+          <span class="cat-content">
+            <span class="name">${escapeHtml(c)}</span>
+            <span class="count">${count} report${count === 1 ? '' : 's'}</span>
+          </span>
+
         </a>`;
     }).join('');
+
   } catch(e) {
-    document.getElementById('cat-grid').innerHTML = '<div class="empty">Could not load categories right now.</div>';
+    document.getElementById('cat-grid').innerHTML =
+      '<div class="empty">Could not load categories right now.</div>';
   }
+
 })();
 </script>
 </body>

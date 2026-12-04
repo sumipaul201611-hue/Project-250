@@ -823,3 +823,184 @@ footer.site{
   background: #fff5f2 !important;
 }
 
+
+
+
+/* Category Image Cards */
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.cat-tile {
+  position: relative;
+  display: block;
+  height: 190px;
+  overflow: hidden;
+  border-radius: 14px;
+  text-decoration: none;
+  background: #1e293b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cat-tile:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+}
+
+.cat-photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.cat-tile:hover .cat-photo {
+  transform: scale(1.07);
+}
+
+.cat-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.82),
+    rgba(0, 0, 0, 0.05)
+  );
+}
+
+.cat-content {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: #fff;
+}
+
+.cat-content .name {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.cat-content .count {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .cat-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .cat-tile {
+    height: 170px;
+  }
+}
+
+
+/* Category Cards - Final Visual Polish */
+
+.cat-tile {
+  padding: 0 !important;
+  border: 1px solid rgba(128, 128, 128, 0.30);
+  border-top: 3px solid var(--teal);
+  border-radius: 14px;
+  overflow: hidden;
+  background: transparent;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cat-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+}
+
+.cat-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cat-shade {
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.82),
+    rgba(0, 0, 0, 0.02)
+  );
+}
+
+.cat-content {
+  padding: 0;
+}
+
+.cat-content .name {
+  color: #ffffff;
+}
+
+.cat-content .count {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+
+/* SUST campus hero background */
+.hero {
+  background:
+  linear-gradient(
+  90deg,
+  rgba(5, 35, 38, 0.68) 0%,
+  rgba(5, 35, 38, 0.52) 55%,
+  rgba(5, 35, 38, 0.32) 100%
+),
+   url("../images/sust-campus.webp") center / cover no-repeat;
+  padding: 80px 0 65px;
+}
+
+.hero h1 {
+  color: #ffffff;
+}
+
+.hero p.lede {
+  color: #e5eeee;
+}
+
+.hero .kicker {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.hero-stats .cell {
+  background: #E8F1EF;
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  box-shadow: var(--shadow);
+  border: 1px solid #D5E4E0;
+}
+
+.hero .cta-row .btn-ghost {
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.75);
+}
+
+.hero .cta-row .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border-color: #FFFFFF;
+}
