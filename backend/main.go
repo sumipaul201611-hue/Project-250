@@ -3,7 +3,7 @@
 package main
 
 import (
-	"bufio"
+	"bufio" //.env
 	"database/sql"
 	"encoding/json"
 	"flag"
