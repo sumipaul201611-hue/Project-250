@@ -1,4 +1,4 @@
-package main
+﻿package main
 
 import (
 	"crypto/rand"
@@ -221,7 +221,7 @@ FROM reports r JOIN users u ON u.id = r.user_id `
 func scanReport(row interface{ Scan(...any) error }, viewerID int64) (Report, error) {
 	var rp Report
 	var ownerID int64
-	var voted int
+	var voted bool
 	err := row.Scan(&rp.ID, &rp.Title, &rp.Description, &rp.Category, &rp.Building, &rp.Location,
 		&rp.ImageURL, &rp.ResolvedImageURL, &rp.Status, &rp.CreatedAt, &rp.UpdatedAt,
 		&ownerID, &rp.ReporterName, &rp.UpvoteCount, &voted)
@@ -234,7 +234,7 @@ func scanReport(row interface{ Scan(...any) error }, viewerID int64) (Report, er
 	case "Cafeteria":
 		rp.Building = "University Center & Cafeteria"
 	}
-	rp.HasUpvoted = voted == 1
+	rp.HasUpvoted = voted
 	rp.IsMine = viewerID != 0 && ownerID == viewerID
 	rp.PriorityScore, rp.Severity = CalculatePriority(rp.Category, rp.UpvoteCount, rp.CreatedAt, rp.Description, rp.Title)
 	rp.AssetTag = makeAssetTag(rp.Building, rp.Category, rp.ID)
@@ -677,7 +677,7 @@ func (a *App) handleCreateReport(w http.ResponseWriter, r *http.Request, u *User
 		errDup := a.db.QueryRow(`
 			SELECT id FROM reports
 			WHERE user_id = ? AND title = ? AND building = ? AND location = ?
-			  AND datetime(created_at) >= datetime('now', '-15 seconds')
+			  AND created_at >= ?
 			ORDER BY id DESC LIMIT 1`, u.ID, title, building, location).Scan(&dupID)
 		if errDup == nil && dupID > 0 {
 			a.removeUpload(imgURL)
@@ -689,17 +689,29 @@ func (a *App) handleCreateReport(w http.ResponseWriter, r *http.Request, u *User
 		}
 
 		now := nowStr()
-		res, err := a.db.Exec(
-			`INSERT INTO reports (user_id, title, description, category, building, location, image_url, status, created_at, updated_at)
-			 VALUES (?, ?, ?, ?, ?, ?, ?, 'reported', ?, ?)`,
-			u.ID, title, desc, category, building, location, imgURL, now, now)
-		if err != nil {
-			log.Println("insert report:", err)
-			a.removeUpload(imgURL)
-			writeErr(w, http.StatusInternalServerError, "Could not save the report")
-			return
-		}
-		id, _ := res.LastInsertId()
+		var id int64
+var err error
+if a.db.isPG {
+    err = a.db.QueryRow(
+        `INSERT INTO reports (user_id, title, description, category, building, location, image_url, status, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'reported', ?, ?) RETURNING id`,
+        u.ID, title, desc, category, building, location, imgURL, now, now).Scan(&id)
+} else {
+    var res sql.Result
+    res, err = a.db.Exec(
+        `INSERT INTO reports (user_id, title, description, category, building, location, image_url, status, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 'reported', ?, ?)`,
+        u.ID, title, desc, category, building, location, imgURL, now, now)
+    if err == nil {
+        id, _ = res.LastInsertId()
+    }
+}
+if err != nil {
+    log.Println("insert report:", err)
+    a.removeUpload(imgURL)
+    writeErr(w, http.StatusInternalServerError, "Could not save the report")
+    return
+}
 		rp, err := a.getReport(id, u.ID)
 		if err != nil {
 			writeErr(w, http.StatusInternalServerError, "Report saved, but could not be loaded")
@@ -912,3 +924,5 @@ func (a *App) removeUpload(url string) {
 	}
 	_ = os.Remove(filepath.Join(a.uploadDir, name))
 }
+
+

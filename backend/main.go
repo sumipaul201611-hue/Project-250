@@ -1,10 +1,9 @@
-// SUST FixIt - campus problem reporting.
+﻿// SUST FixIt - campus problem reporting.
 // Report once, support many times.
 package main
 
 import (
 	"bufio" //.env
-	"database/sql"
 	"encoding/json"
 	"flag"
 	"log"
@@ -15,7 +14,7 @@ import (
 )
 
 type App struct {
-	db            *sql.DB
+	db            *DB
 	jwtSecret     []byte
 	uploadDir     string
 	allowedDomain string // e.g. "student.sust.edu"; empty = any email
