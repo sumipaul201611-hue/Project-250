@@ -1,4 +1,4 @@
-﻿package main
+package main
 
 import (
 	"embed"
@@ -39,20 +39,13 @@ func (a *App) seedDemoData() error {
 	ts := func(daysAgo int) string { return now.AddDate(0, 0, -daysAgo).Format(time.RFC3339) }
 
 	addUser := func(sid, name, email, dept string) (int64, error) {
-		var id int64
-if a.db.isPG {
-    err := a.db.QueryRow(
-        `INSERT INTO users (student_id, name, email, password_hash, department, role, created_at)
-         VALUES (?, ?, ?, ?, ?, 'student', ?) RETURNING id`, sid, name, email, string(hash), dept, ts(30)).Scan(&id)
-    return id, err
-}
-res, err := a.db.Exec(
-    `INSERT INTO users (student_id, name, email, password_hash, department, role, created_at)
-     VALUES (?, ?, ?, ?, ?, 'student', ?)`, sid, name, email, string(hash), dept, ts(30))
-if err != nil {
-    return 0, err
-}
-return res.LastInsertId()
+		res, err := a.db.Exec(
+			`INSERT INTO users (student_id, name, email, password_hash, department, role, created_at)
+			 VALUES (?, ?, ?, ?, ?, 'student', ?)`, sid, name, email, string(hash), dept, ts(30))
+		if err != nil {
+			return 0, err
+		}
+		return res.LastInsertId()
 	}
 
 	rafi, err := addUser("2021331001", "Rafi Ahmed", "rafi@student.sust.edu", "CSE")
@@ -195,25 +188,14 @@ return res.LastInsertId()
 			continue
 		}
 
-		var rid int64
-if a.db.isPG {
-    err = a.db.QueryRow(
-        `INSERT INTO reports (user_id, title, description, category, building, location, image_url, resolved_image_url, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
-        owners[i%len(owners)], it.title, it.desc, it.cat, it.building, it.loc, img, after, it.status, ts(it.daysAgo), ts(it.daysAgo/2)).Scan(&rid)
-    if err != nil {
-        return err
-    }
-} else {
-    res, err := a.db.Exec(
-        `INSERT INTO reports (user_id, title, description, category, building, location, image_url, resolved_image_url, status, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        owners[i%len(owners)], it.title, it.desc, it.cat, it.building, it.loc, img, after, it.status, ts(it.daysAgo), ts(it.daysAgo/2))
-    if err != nil {
-        return err
-    }
-    rid, _ = res.LastInsertId()
-}
+		res, err := a.db.Exec(
+			`INSERT INTO reports (user_id, title, description, category, building, location, image_url, resolved_image_url, status, created_at, updated_at)
+			 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			owners[i%len(owners)], it.title, it.desc, it.cat, it.building, it.loc, img, after, it.status, ts(it.daysAgo), ts(it.daysAgo/2))
+		if err != nil {
+			return err
+		}
+		rid, _ := res.LastInsertId()
 		for v := 0; v < it.votes && v < len(voters); v++ {
 			if _, err := a.db.Exec("INSERT INTO upvotes (user_id, report_id, created_at) VALUES (?, ?, ?)", voters[v], rid, ts(it.daysAgo)); err != nil {
 				return err
@@ -229,4 +211,3 @@ if a.db.isPG {
 	log.Println("seed: demo data loaded (students: rafi@student.sust.edu / student123)")
 	return nil
 }
-

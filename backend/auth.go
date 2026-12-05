@@ -1,4 +1,4 @@
-﻿package main
+package main
 
 import (
 	"database/sql"
@@ -291,4 +291,3 @@ func clientIP(r *http.Request) string {
 }
 
 func nowStr() string { return time.Now().UTC().Format(time.RFC3339) }
-
